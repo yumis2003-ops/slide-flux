@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SlideFlux - Markdown to Slide Generator</title>
+    <meta name="description" content="Markdownから即座にプレゼンテーションスライドを生成するWebアプリケーション。">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Fira+Code:wght@300..700&family=Inter:wght@100..900&family=Outfit:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Syne:wght@400..800&display=swap"
+        rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked.js -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- ヘッダー -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <i data-lucide="presentation"></i>
+                </div>
+                <span class="logo-text">SlideFlux</span>
+            </div>
+
+            <div class="header-title-container">
+                <input type="text" id="presentation-title" value="無題のプレゼンテーション" placeholder="プレゼンテーション名を入力"
+                    class="title-input">
+                <span class="save-status"><i data-lucide="cloud-lightning"></i> 自動保存済み</span>
+            </div>
+
+            <div class="header-actions">
+                <button id="btn-export-menu" class="btn btn-secondary btn-icon-only" title="エクスポート">
+                    <i data-lucide="download"></i>
+                    <span>書き出し</span>
+                    <i data-lucide="chevron-down" class="chevron"></i>
+                </button>
+                <div id="export-dropdown" class="dropdown-menu hidden">
+                    <button id="btn-export-pdf" class="dropdown-item">
+                        <i data-lucide="file-text"></i> PDFとして印刷/保存
+                    </button>
+                    <button id="btn-export-html" class="dropdown-item">
+                        <i data-lucide="file-code"></i> スライドHTMLを保存
+                    </button>
+                    <button id="btn-export-md" class="dropdown-item">
+                        <i data-lucide="file-type-2"></i> Markdownを保存
+                    </button>
+                </div>
+
+                <button id="btn-present" class="btn btn-primary">
+                    <i data-lucide="play"></i> プレゼン開始
+                </button>
+            </div>
+        </header>
+
+        <!-- メインコンテンツ -->
+        <main class="app-main">
+            <!-- 1. 左側サイドバー（テーマ・サンプル・設定） -->
+            <aside class="sidebar">
+                <div class="sidebar-tabs">
+                    <button class="tab-btn active" data-tab="themes">
+                        <i data-lucide="palette"></i>
+                        <span>テーマ</span>
+                    </button>
+                    <button class="tab-btn" data-tab="templates">
+                        <i data-lucide="layout-template"></i>
+                        <span>サンプル</span>
+                    </button>
+                    <button class="tab-btn" data-tab="settings">
+                        <i data-lucide="sliders"></i>
+                        <span>調整</span>
+                    </button>
+                </div>
+
+                <div class="sidebar-content-wrapper">
+                    <!-- タブ: テーマ -->
+                    <div class="tab-content active" id="tab-themes">
+                        <h3>デザインテーマ</h3>
+                        <p class="tab-description">スライド全体のデザインを一瞬で切り替えます。</p>
+                        <div class="theme-grid">
+                            <div class="theme-card active" data-theme="aurora">
+                                <div class="theme-preview aurora-bg">
+                                    <span class="theme-preview-title">Aa</span>
+                                </div>
+                                <span class="theme-name">Aurora Dream</span>
+                            </div>
+                            <div class="theme-card" data-theme="tech">
+                                <div class="theme-preview tech-bg">
+                                    <span class="theme-preview-title">Aa</span>
+                                </div>
+                                <span class="theme-name">Tech Cyber</span>
+                            </div>
+                            <div class="theme-card" data-theme="classic">
+                                <div class="theme-preview classic-bg">
+                                    <span class="theme-preview-title">Aa</span>
+                                </div>
+                                <span class="theme-name">Classic Editorial</span>
+                            </div>
+                            <div class="theme-card" data-theme="pop">
+                                <div class="theme-preview pop-bg">
+                                    <span class="theme-preview-title">Aa</span>
+                                </div>
+                                <span class="theme-name">Vibrant Pop</span>
+                            </div>
+                            <div class="theme-card" data-theme="organic">
+                                <div class="theme-preview organic-bg">
+                                    <span class="theme-preview-title">Aa</span>
+                                </div>
+                                <span class="theme-name">Organic Earth</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- タブ: サンプル -->
+                    <div class="tab-content" id="tab-templates">
+                        <h3>サンプルテンプレート</h3>
+                        <p class="tab-description">クリックしてMarkdownスライドの書き方を学びましょう。※現在の記述内容は上書きされます。</p>
+                        <div class="template-list">
+                            <button class="template-item" data-template="welcome">
+                                <div class="template-icon"><i data-lucide="sparkles"></i></div>
+                                <div class="template-info">
+                                    <span class="template-title">SlideFluxへようこそ</span>
+                                    <span class="template-desc">基本的な記述方法と機能紹介</span>
+                                </div>
+                            </button>
+                            <button class="template-item" data-template="business">
+                                <div class="template-icon"><i data-lucide="briefcase"></i></div>
+                                <div class="template-info">
+                                    <span class="template-title">ビジネスピッチデック</span>
+                                    <span class="template-desc">課題・解決策・ビジネスモデルの紹介</span>
+                                </div>
+                            </button>
+                            <button class="template-item" data-template="tech-pitch">
+                                <div class="template-icon"><i data-lucide="cpu"></i></div>
+                                <div class="template-info">
+                                    <span class="template-title">技術プレゼンテーション</span>
+                                    <span class="template-desc">コードや技術アーキテクチャの解説</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- タブ: 設定 -->
+                    <div class="tab-content" id="tab-settings">
+                        <h3>スライドカスタマイズ</h3>
+
+                        <div class="setting-group">
+                            <label for="select-transition">スライド切り替えアニメーション</label>
+                            <div class="select-wrapper">
+                                <select id="select-transition">
+                                    <option value="fade">フェード (Fade)</option>
+                                    <option value="slide">スライド (Slide)</option>
+                                    <option value="zoom">ズーム (Zoom)</option>
+                                    <option value="none">アニメーションなし</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label>フォントのカスタマイズ</label>
+                            <div class="select-wrapper">
+                                <select id="select-font">
+                                    <option value="system-ui">標準システムフォント</option>
+                                    <option value="Inter">Inter (モダン・シャープ)</option>
+                                    <option value="Outfit">Outfit (スタイリッシュ)</option>
+                                    <option value="Playfair Display">Playfair Display (洗練された明朝調)</option>
+                                    <option value="Syne">Syne (アート・クリエイティブ)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label for="font-size-adjust">全体的なフォントサイズ</label>
+                            <div class="range-container">
+                                <input type="range" id="font-size-adjust" min="12" max="32" value="20">
+                                <span id="font-size-val">20px</span>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label>ショートカットキー一覧</label>
+                            <div class="shortcuts-guide">
+                                <div class="shortcut-row">
+                                    <kbd>Ctrl/Cmd</kbd> + <kbd>P</kbd>
+                                    <span>プレゼン開始 / 終了</span>
+                                </div>
+                                <div class="shortcut-row">
+                                    <kbd>→</kbd> / <kbd>Space</kbd>
+                                    <span>次のスライド</span>
+                                </div>
+                                <div class="shortcut-row">
+                                    <kbd>←</kbd>
+                                    <span>前のスライド</span>
+                                </div>
+                                <div class="shortcut-row">
+                                    <kbd>L</kbd>
+                                    <span>レーザーポインター</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 2. 中央: Markdownエディタ -->
+            <section class="editor-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <i data-lucide="edit-3"></i>
+                        <span>Markdownエディタ</span>
+                    </div>
+                    <div class="editor-actions">
+                        <button id="btn-clear-editor" class="btn-text" title="内容をすべてクリア">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="editor-container">
+                    <div class="line-numbers" id="line-numbers"></div>
+                    <textarea id="markdown-textarea"
+                        placeholder="ここにMarkdownを入力してください...&#10;&#10;# タイトルスライド&#10;## サブタイトル&#10;&#10;---&#10;&#10;# 2枚目のスライド&#10;- リストアイテム1&#10;- リストアイテム2&#10;&#10;---&#10;&#10;# 3枚目のスライド&#10;```javascript&#10;console.log('コードブロックも対応！');&#10;```"
+                        spellcheck="false"></textarea>
+                </div>
+            </section>
+
+            <!-- 3. 右側: プレビューエリア -->
+            <section class="preview-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <i data-lucide="eye"></i>
+                        <span>スライドプレビュー</span>
+                    </div>
+                    <div class="slide-aspect-toggle">
+                        <span class="active">16:9</span>
+                    </div>
+                </div>
+
+                <div class="preview-container">
+                    <!-- 16:9を維持するための外枠 -->
+                    <div class="slide-wrapper" id="slide-wrapper">
+                        <!-- ここにスライドの内容がJavaScriptで動的に生成される -->
+                        <div class="slide-container" id="slide-preview-container">
+                            <div class="slide-item active">
+                                <div class="slide-content">
+                                    <h1>SlideFlux</h1>
+                                    <p>Markdownを入力して、プレゼンを作ろう</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- スライドナビゲーション -->
+                <div class="preview-controls">
+                    <button id="btn-prev-slide" class="btn btn-secondary btn-icon-only" title="前のスライド">
+                        <i data-lucide="arrow-left"></i>
+                    </button>
+                    <span class="slide-indicator" id="slide-indicator">1 / 1</span>
+                    <button id="btn-next-slide" class="btn btn-secondary btn-icon-only" title="次のスライド">
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- スライドサムネイル一覧 -->
+                <div class="thumbnails-container">
+                    <div class="thumbnails-header">
+                        <span>スライド一覧</span>
+                        <span id="thumbnail-count" class="badge">1 slide</span>
+                    </div>
+                    <div class="thumbnails-track" id="thumbnails-track">
+                        <!-- サムネイルが動的に生成される -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- プレゼンテーションモード（フルスクリーン）モーダル -->
+    <div id="presentation-overlay" class="presentation-overlay hidden">
+        <div class="presentation-viewport">
+            <div id="presentation-slide-container" class="presentation-slide-container">
+                <!-- フルスクリーンのスライドがここに入ります -->
+            </div>
+        </div>
+
+        <!-- フローティングコントロールバー -->
+        <div class="presentation-controls">
+            <button id="pres-btn-prev" class="pres-btn" title="前へ (←)">
+                <i data-lucide="chevron-left"></i>
+            </button>
+            <span id="pres-slide-indicator">1 / 1</span>
+            <button id="pres-btn-next" class="pres-btn" title="次へ (→ / Space)">
+                <i data-lucide="chevron-right"></i>
+            </button>
+            <div class="pres-divider"></div>
+            <button id="pres-btn-laser" class="pres-btn" title="レーザーポインター (L)">
+                <i data-lucide="mouse-pointer-2"></i>
+            </button>
+            <button id="pres-btn-exit" class="pres-btn" title="プレゼン終了 (Esc)">
+                <i data-lucide="minimize-2"></i>
+            </button>
+        </div>
+
+        <!-- レーザーポインター表示 -->
+        <div id="laser-pointer" class="laser-pointer hidden"></div>
+    </div>
+</body>
+
+</html>
